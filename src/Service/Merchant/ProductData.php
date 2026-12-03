@@ -39,6 +39,8 @@ if (!defined('_PS_VERSION_')) {
  *   productType                                                         string ("A > B > C")
  *   itemGroupId                                                         string (id produktu przy kombinacji)
  *   shippingWeight  ['value' => '0.300', 'unit' => 'kg']
+ *   shipping        [['value' => '270.60', 'currency' => 'PLN', 'country' => 'PL', 'service' => 'Kurier']]
+ *                   koszt dostawy produktu z wlasnymi przewoznikami (ProductShipping)
  *   color, sizes, gender, ageGroup, material, pattern                   string
  *   customLabel0 … customLabel4                                         string
  *

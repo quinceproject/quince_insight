@@ -44,6 +44,7 @@ final class ProductBuilder
         private readonly RuleEngine $rules,
         private readonly OfferPrice $offerPrice,
         private readonly ConditionMap $conditions,
+        private readonly ProductShipping $shipping,
     ) {
     }
 
@@ -127,6 +128,20 @@ final class ProductBuilder
             $fields['shippingWeight'] = ['value' => (string) round($weight, 3), 'unit' => 'kg'];
         }
 
+        // Produkt z wlasnymi przewoznikami (np. transport specjalny + dodatkowy koszt wysylki):
+        // koszt dostawy przy produkcie, bo ustawienia wysylki konta go nie opisuja.
+        $shipping = $this->shipping->forProduct(
+            $feed,
+            $idProduct,
+            $weight,
+            (float) $product['price'] + (float) ($combination['price'] ?? 0),
+            $currency
+        );
+
+        if ($shipping !== null) {
+            $fields['shipping'] = [$shipping];
+        }
+
         $google = $this->mapping->googleCategory($feed->idShop, $data->idDefaultCategory);
 
         if ($google !== null && $google > 0) {
@@ -184,6 +199,7 @@ final class ProductBuilder
     {
         $this->cache = [];
         $this->offerPrice->reset();
+        $this->shipping->reset();
     }
 
     public static function money(float $value): string

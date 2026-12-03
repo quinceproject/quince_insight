@@ -117,6 +117,19 @@ final class PayloadBuilder
             ];
         }
 
+        // Koszt dostawy produktu (ProductShipping) — ma w Google pierwszenstwo przed ustawieniami konta.
+        if (!empty($data['shipping']) && is_array($data['shipping'])) {
+            $attrs['shipping'] = [];
+
+            foreach ($data['shipping'] as $row) {
+                $attrs['shipping'][] = array_filter([
+                    'price' => self::price(['value' => $row['value'] ?? '0', 'currency' => $row['currency'] ?? '']),
+                    'country' => strtoupper((string) ($row['country'] ?? '')),
+                    'service' => (string) ($row['service'] ?? ''),
+                ], static fn (mixed $v): bool => $v !== '');
+            }
+        }
+
         if (!empty($data['promotionIds'])) {
             $attrs['promotionIds'] = array_values(array_map('strval', (array) $data['promotionIds']));
         }

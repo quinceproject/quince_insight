@@ -4,6 +4,18 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.12] - 2026-12-03
+
+### Added
+
+- **Merchant Center, products**: a product limited to its own carriers (the Shipping tab
+  of the product) gets its shipping cost in the feed. The cost follows the cart: the
+  carrier's price for the product's weight or price, the handling fee, the product's
+  additional shipping cost, the carrier's tax and the feed currency; the cheapest carrier
+  wins. Google uses it instead of the account's shipping settings, so heavy goods sent
+  only by a special transport with a per-product cost show that cost. Products that any
+  carrier may ship, or that a module carrier (such as DPD) ships, are sent as before.
+
 ## [0.1.11] - 2026-12-03
 
 ### Fixed
