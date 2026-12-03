@@ -113,6 +113,25 @@ final class SearchConsoleService
     }
 
     /**
+     * Zgloszenie odlozone w kreatorze (`SM_SUBMIT_PENDING`), wykonywane po jego ukonczeniu,
+     * kiedy adres mapy juz odpowiada. Blad nie przerywa zakonczenia kreatora: trafia do
+     * dziennika, a mape mozna zglosic recznie na ekranie Search Console.
+     */
+    public function submitPending(int $idShop): void
+    {
+        if (!Options::bool(SearchConsoleOptions::SM_SUBMIT_PENDING, false, $idShop)) {
+            return;
+        }
+
+        try {
+            $this->submit($idShop);
+            Options::delete(SearchConsoleOptions::SM_SUBMIT_PENDING, $idShop);
+        } catch (\Throwable $e) {
+            Log::write($idShop, SearchConsoleApi::SERVICE, Log::WARNING, 'Sitemap not submitted after setup.', ['error' => $e->getMessage()]);
+        }
+    }
+
+    /**
      * Zglasza mape do Search Console. Wymaga wybranej uslugi z prawem zapisu.
      */
     public function submit(int $idShop): string

@@ -9904,6 +9904,16 @@
         <target>Strona projektu</target>
         <note>views/templates/admin/support/index.html.twig</note>
       </trans-unit>
+      <trans-unit id="2825bcdba67e660377e469904d49d141">
+        <source>Preparing workspace “%workspace%”</source>
+        <target>Przygotowanie obszaru roboczego „%workspace%”</target>
+        <note>src/Service/TagManager/ApplyJob.php</note>
+      </trans-unit>
+      <trans-unit id="e53676ddab22fe276a0eca60dae02945">
+        <source>Preparing workspace “%workspace%” — about %from%–%to% minutes, Tag Manager limits the pace</source>
+        <target>Przygotowanie obszaru roboczego „%workspace%” — około %from%–%to% minut, Tag Manager ogranicza tempo</target>
+        <note>src/Service/TagManager/ApplyJob.php</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

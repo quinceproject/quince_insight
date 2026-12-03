@@ -225,6 +225,12 @@ final class WizardController extends PanelController
             $this->shops->setWizardStep($idShop, 'summary');
         }
 
+        // Mapa wygenerowana w kreatorze idzie do Google dopiero teraz, kiedy jej adres
+        // odpowiada (patrz `SitemapRebuildJob`, faza `submit`).
+        foreach ($w['runShops'] as $idShop) {
+            \Quince\Insight\Core\Container::get(\Quince\Insight\Service\SearchConsole\SearchConsoleService::class)->submitPending($idShop);
+        }
+
         $this->runs->clear($w['runShops']);
         Log::write($ctx, 'core', Log::INFO, 'Setup finished.', ['shops' => $w['runShops']]);
 

@@ -728,11 +728,16 @@ final class ApplyJob implements JobHandler
         };
 
         $minutes = (int) ceil(max(0, $writes + 10 - self::LIMIT) * (self::WINDOW / 25) / 60);
-        $prepare = 'Preparing workspace “' . self::WORKSPACE . '”' . ($minutes >= 2 ? ' — about ' . $minutes . '–' . ($minutes + 1) . ' minutes, Tag Manager limits the pace' : '');
+        // Wiersz z parametrami: tlumaczy sie w calosci (`PanelController::translatedJob()`),
+        // a nie kawalkami po myslniku, bo liczba minut siedzi w srodku zdania.
+        $prepare = $minutes >= 2
+            ? 'Preparing workspace “%workspace%” — about %from%–%to% minutes, Tag Manager limits the pace'
+            : 'Preparing workspace “%workspace%”';
+        $prepareParams = ['%workspace%' => self::WORKSPACE, '%from%' => (string) $minutes, '%to%' => (string) ($minutes + 1)];
         $note = (string) ($s['note'] ?? '');
 
         $items = [
-            ['text' => $prepare, 'st' => $at > 0 || $finished ? 'ok' : 'run', 'note' => $at === 0 ? $note : ''],
+            ['text' => $prepare, 'params' => $prepareParams, 'st' => $at > 0 || $finished ? 'ok' : 'run', 'note' => $at === 0 ? $note : ''],
             ['text' => 'Data layer variables — ' . (int) ($counts['variable'] ?? 0), 'st' => $finished ? 'ok' : $kindState('variable')],
             ['text' => 'Custom event triggers — ' . (int) ($counts['trigger'] ?? 0), 'st' => $finished ? 'ok' : $kindState('trigger')],
             ['text' => 'Tags — ' . (int) ($counts['tag'] ?? 0), 'st' => $finished ? 'ok' : $kindState('tag'), 'note' => $at === 1 ? $note : ''],

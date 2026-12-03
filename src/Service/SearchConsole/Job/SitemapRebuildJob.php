@@ -16,12 +16,14 @@ if (!defined('_PS_VERSION_')) {
 }
 
 use Quince\Insight\Core\Clock;
+use Quince\Insight\Core\Container;
 use Quince\Insight\Core\Dto\Job;
 use Quince\Insight\Core\Dto\JobProgress;
 use Quince\Insight\Core\JobHandler;
 use Quince\Insight\Core\JobRunner;
 use Quince\Insight\Core\Log;
 use Quince\Insight\Core\Options;
+use Quince\Insight\Core\ShopRepository;
 use Quince\Insight\Service\SearchConsole\SearchConsoleApi;
 use Quince\Insight\Service\SearchConsole\SearchConsoleOptions;
 use Quince\Insight\Service\SearchConsole\SearchConsoleRepository;
@@ -77,6 +79,15 @@ final class SitemapRebuildJob implements JobHandler
                 // Sklep bez adresow do mapy (np. bez produktow i jezykow) nie ma pliku indeksu —
                 // nie ma czego zglaszac i to nie jest blad zadania (fala 2, agent I).
                 if ((int) ($state['urls'] ?? 0) === 0 && $this->service->mode($idShop) === 'module') {
+                    return;
+                }
+
+                // Kreator jeszcze trwa: adres mapy modulu odpowiada dopiero po jego ukonczeniu,
+                // a Google pobiera mape od razu po zgloszeniu i dostawal 404. Zgloszenie
+                // czeka na koniec kreatora (`SearchConsoleService::submitPending()`).
+                if ($this->service->mode($idShop) === 'module' && !Container::get(ShopRepository::class)->isLive($idShop)) {
+                    Options::set(SearchConsoleOptions::SM_SUBMIT_PENDING, 1, $idShop);
+
                     return;
                 }
 

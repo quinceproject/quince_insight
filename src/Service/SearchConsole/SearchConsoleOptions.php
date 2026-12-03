@@ -50,6 +50,13 @@ final class SearchConsoleOptions
 
     public const SM_SUBMITTED_URL = 'QUINCE_INSIGHT_SM_SUBMITTED_URL';
 
+    /**
+     * 0/1 — mapa czeka na zgloszenie do Google. Ustawiane w kreatorze: adres mapy modulu
+     * dziala dopiero po jego ukonczeniu (`moduleRoutes` tylko dla sklepu na zywo), wiec
+     * zgloszenie wczesniej dawalo Google 404. Zglasza `WizardController::finishAction()`.
+     */
+    public const SM_SUBMIT_PENDING = 'QUINCE_INSIGHT_SM_SUBMIT_PENDING';
+
     /** Rozszerzenie G: stan mapy w Google (JSON z `SearchConsoleApi::sitemapState`) i chwila odczytu. */
     public const SM_GOOGLE = 'QUINCE_INSIGHT_SM_GOOGLE';
 

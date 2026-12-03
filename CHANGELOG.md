@@ -4,6 +4,20 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.11] - 2026-12-03
+
+### Fixed
+
+- **Setup, Search Console step**: the sitemap goes to Google when setup finishes, not
+  right after it is built. Its address answers only once setup is complete, so Google
+  fetched it at once and got a 404 ("Couldn't fetch" in Search Console).
+- **Setup, Tag Manager step**: the first progress line ("Preparing workspace… about 3–4
+  minutes") is translated. The number of minutes sat inside the sentence, so the
+  translation did not match it.
+- **Breadcrumbs**: module screens show their names in the back office language
+  ("Konfiguracja" instead of "Setup"). The menu entries were saved in English for every
+  language; the update renames them.
+
 ## [0.1.10] - 2026-11-27
 
 ### Changed

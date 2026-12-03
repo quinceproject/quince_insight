@@ -128,7 +128,7 @@ class Quince_Insight extends Module
     {
         $this->name = 'quince_insight';
         $this->tab = 'analytics_stats';
-        $this->version = '0.1.10';
+        $this->version = '0.1.11';
         $this->author = 'Quince Project';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = ['min' => '9.0.2', 'max' => '9.99.99'];
@@ -455,6 +455,12 @@ class Quince_Insight extends Module
      * te obsluguje usluga `ModuleTabRegister`, uruchamiana wylacznie w przeplywie
      * menedzera modulow, przez co instalacja z linii polecen pomijalaby menu.
      */
+    /** Nazwa zakladki przetlumaczona na jezyk o danym locale (`pl-PL`). */
+    public static function nazwaZakladki(string $nazwa, string $locale): string
+    {
+        return \Context::getContext()->getTranslator()->trans($nazwa, [], 'Modules.Quinceinsight.Admin', $locale !== '' ? $locale : null);
+    }
+
     private function installTabs(): bool
     {
         $idRodzica = $this->idKontenera();
@@ -480,8 +486,10 @@ class Quince_Insight extends Module
             $tab->module = $this->name;
             $tab->id_parent = $idRodzica;
 
+            // Nazwa w jezyku panelu: z niej PrestaShop sklada okruszki nad
+            // tytulem ekranu („Quince Insight › Konfiguracja”).
             foreach ($jezyki as $jezyk) {
-                $tab->name[(int) $jezyk['id_lang']] = $opis['name'];
+                $tab->name[(int) $jezyk['id_lang']] = self::nazwaZakladki($opis['name'], (string) ($jezyk['locale'] ?? ''));
             }
 
             if (!($istniejaca ? $tab->save() : $tab->add())) {
