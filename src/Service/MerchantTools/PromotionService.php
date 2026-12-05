@@ -301,6 +301,17 @@ final class PromotionService
     /** Stany promocji z `promotions.list`. Zwraca liczbe zaktualizowanych. */
     public function refreshStatuses(int $idShop): int
     {
+        // Bez żadnej wysłanej promocji nie ma o co pytać. Konto spoza programu
+        // Promocji (np. sklep w kraju, którego Google nie obsługuje) dostaje na
+        // to pytanie 403 i co kilka godzin dopisywało błąd do dziennika.
+        $wyslane = (int) Db::getInstance()->getValue(
+            'SELECT COUNT(*) FROM `' . CoreSchema::table(Schema::PROMOTION) . '` WHERE `id_shop` = ' . $idShop
+        );
+
+        if ($wyslane === 0) {
+            return 0;
+        }
+
         try {
             $list = $this->api->client($idShop)->paginate($this->api->url($idShop, 'promotions', 'promotions'), 'promotions', ['pageSize' => 250]);
         } catch (\Throwable $e) {

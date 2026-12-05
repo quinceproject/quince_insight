@@ -1568,7 +1568,10 @@ body:has(.qc-root) .alert.d-print-none {
    niższej z nich zostawiłoby w niej puste pole. */
 .qc-cols {
     display: grid;
-    grid-template-columns: 1.05fr 1fr;
+    /* `minmax(0, …)`: samo `fr` nie schodzi poniżej szerokości treści, więc
+       długi wiersz w bloku kodu (informacje o systemie) rozpychał kolumnę
+       i całą stronę. Teraz przewija się w swojej ramce. */
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
     gap: 20px;
     align-items: start;
 }

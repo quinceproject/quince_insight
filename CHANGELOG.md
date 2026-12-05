@@ -4,6 +4,16 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.14] - 2026-12-05
+
+### Fixed
+
+- **Help screen**: the opened System information block no longer stretches the page
+  sideways. Long lines scroll inside the block.
+- **Merchant Center, promotions**: promotion statuses are read from Google only when the
+  shop has sent at least one promotion. An account outside the Promotions program got a
+  403 on every run and the log filled with errors.
+
 ## [0.1.13] - 2026-12-05
 
 ### Changed
