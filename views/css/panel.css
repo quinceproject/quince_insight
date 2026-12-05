@@ -1379,14 +1379,11 @@ body:has(.qc-root) .alert.d-print-none {
 }
 
 /* -------------------------------------------------------------------
-   Ekran ustawień
+   Ekran ustawień i pomocy
 
-   Formularz czytany z góry na dół, nie tabela: jedna kolumna o ograniczonej
-   szerokości. Rozciągnięty na szeroki monitor rozjeżdża etykietę od kontrolki.
+   Pełna szerokość, jak pozostałe ekrany modułu. Węższa kolumna zostawiała
+   na szerokim monitorze połowę ekranu pustą obok menu.
    ------------------------------------------------------------------- */
-.qc-settings {
-    max-width: 760px;
-}
 
 .qc-settings-list {
     display: flex;

@@ -4,6 +4,12 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.13] - 2026-12-05
+
+### Changed
+
+- The Settings and Help screens use the full width of the panel, like the other screens.
+
 ## [0.1.12] - 2026-12-03
 
 ### Added
