@@ -66,6 +66,9 @@ final class MerchantController extends PanelController
     private const DRAFT_STATUSES = ['all', 'ready', 'issue', 'excluded'];
     private const LIVE_STATUSES = ['all', 'approved', 'pending', 'disapproved', 'excluded'];
 
+    /** Najwiecej produktow w jednej akcji "wszystkie pasujace do filtra" (Wyslij ponownie, Wyklucz). */
+    private const BULK_LIMIT = 5000;
+
     public function __construct(
         private readonly PageTabs $tabs,
         private readonly Pagination $pagination,
@@ -491,13 +494,30 @@ final class MerchantController extends PanelController
 
         $keys = [];
 
-        foreach ((array) ($input['keys'] ?? []) as $key) {
-            if (preg_match('/^(\d+)-(\d+)$/', (string) $key, $m)) {
-                $keys[] = [(int) $m[1], (int) $m[2]];
-            }
-        }
+        if (filter_var($input['all'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+            // "Wszystkie pasujace do filtra": klucze liczymy tu z tego samego filtra, ktory pokazuje lista
+            // (stan + szukana fraza), a nie z tego, co przyslala strona — strona zna tylko biezaca strone listy.
+            $statuses = $feed->isDraft() ? self::DRAFT_STATUSES : self::LIVE_STATUSES;
+            $status = in_array((string) ($input['status'] ?? 'all'), $statuses, true) ? (string) $input['status'] : 'all';
+            $q = mb_substr(trim((string) ($input['q'] ?? '')), 0, 100);
+            $page = $this->catalog->page($feed, $q, $status, self::BULK_LIMIT, 0);
 
-        $keys = array_slice($keys, 0, 500);
+            if ($page['total'] > self::BULK_LIMIT) {
+                return $this->fail($this->t('Narrow the filter: up to %max% products can be changed at once.', ['%max%' => self::BULK_LIMIT]));
+            }
+
+            foreach ($page['rows'] as $row) {
+                $keys[] = [(int) $row['id_product'], (int) $row['id_product_attribute']];
+            }
+        } else {
+            foreach ((array) ($input['keys'] ?? []) as $key) {
+                if (preg_match('/^(\d+)-(\d+)$/', (string) $key, $m)) {
+                    $keys[] = [(int) $m[1], (int) $m[2]];
+                }
+            }
+
+            $keys = array_slice($keys, 0, 500);
+        }
 
         if (!$keys) {
             return $this->fail($this->t('Select products first.'));
@@ -508,7 +528,7 @@ final class MerchantController extends PanelController
         if ($action === 'exclude') {
             // Wykluczenie dotyczy produktu (z kombinacjami) — trafia do filtra "Excluded products".
             $filters = $feed->filters;
-            $filters['excluded_products'] = array_merge($filters['excluded_products'], array_column($keys, 0));
+            $filters['excluded_products'] = array_values(array_unique(array_merge($filters['excluded_products'], array_column($keys, 0))));
             $this->feeds->saveFilters($feed->id, $filters);
             $feed = $this->feeds->find($feed->id) ?? $feed;
             $this->sync->resetCache();

@@ -6629,6 +6629,31 @@
         <target>Select products first.</target>
         <note>src/Controller/Admin/MerchantController.php</note>
       </trans-unit>
+      <trans-unit id="7d5f35a982e0424199a0e8159f7464d3">
+        <source>Select all %total% matching the filter</source>
+        <target>Select all %total% matching the filter</target>
+        <note>views/templates/admin/merchant/products.html.twig</note>
+      </trans-unit>
+      <trans-unit id="d81dfeb6fcd350155d4d5f7cd5f6c4b5">
+        <source>Clear the selection</source>
+        <target>Clear the selection</target>
+        <note>views/templates/admin/merchant/products.html.twig</note>
+      </trans-unit>
+      <trans-unit id="5b7b54d2e06c7a88fffc23dbb938b527">
+        <source>Select all products on this page</source>
+        <target>Select all products on this page</target>
+        <note>views/templates/admin/merchant/products.html.twig</note>
+      </trans-unit>
+      <trans-unit id="083dcf47d5258ef6b332a8c4ee446255">
+        <source>Select %name%</source>
+        <target>Select %name%</target>
+        <note>views/templates/admin/merchant/products.html.twig</note>
+      </trans-unit>
+      <trans-unit id="e83a3344d778a75a283e80987445bbc6">
+        <source>Narrow the filter: up to %max% products can be changed at once.</source>
+        <target>Narrow the filter: up to %max% products can be changed at once.</target>
+        <note>views/templates/admin/merchant/products.html.twig</note>
+      </trans-unit>
       <trans-unit id="1358b1c0d821a6404930945f1505538f">
         <source>Send a test event</source>
         <target>Send a test event</target>

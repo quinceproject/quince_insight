@@ -4,6 +4,21 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.15] - 2026-12-08
+
+### Changed
+
+- **Merchant Center, Products**: rows are selected with a checkbox instead of a switch. The
+  switch looked like turning the product off in the feed, while it only selected the row
+  for "Send again" and "Exclude from feed".
+
+### Added
+
+- **Merchant Center, Products**: a checkbox in the column header selects all products on
+  the page. With the whole page selected, the bar offers "Select all N matching the filter",
+  which runs the action on every product matching the current status and search, on all
+  pages (up to 5000 at once).
+
 ## [0.1.14] - 2026-12-05
 
 ### Fixed

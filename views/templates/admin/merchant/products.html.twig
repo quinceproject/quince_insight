@@ -4,7 +4,11 @@
 {% set qiCols = 'grid-template-columns:28px 60px 1fr 120px 140px 1fr 24px' %}
 <div x-data="QIMerchant.products({{ {
         feed: feed.id,
-        actionUrl: path('quince_insight_merchant_products_action')
+        actionUrl: path('quince_insight_merchant_products_action'),
+        pageKeys: rows|map(p => p.key),
+        total: pagination.total,
+        status: status,
+        q: q
      }|json_encode }})">
     <form class="qc-filters" method="get" action="{{ path('quince_insight_merchant') }}">
         <input type="hidden" name="feed" value="{{ feed.id }}">
@@ -21,19 +25,32 @@
     <div class="qc-grid">
         <div class="qc-bulk-bar" x-show="count()" x-cloak>
             <span x-text="{{ '%count% selected'|trans|json_encode }}.replace('%count%', count())"></span>
+
+            {# Rozszerzenie zaznaczenia na wszystkie strony pojawia się dopiero, gdy cała strona
+               jest zaznaczona, a poza nią coś jeszcze zostało (ten sam wzór co w quince_omnibus). #}
+            <template x-if="pageAll() && cfg.total > cfg.pageKeys.length && !allMatching">
+                <button type="button" class="qc-btn qc-btn-sm qc-btn-text" @click="allMatching = true">
+                    {{ 'Select all %total% matching the filter'|trans({'%total%': pagination.total}) }}
+                </button>
+            </template>
+            <template x-if="allMatching">
+                <button type="button" class="qc-btn qc-btn-sm qc-btn-text" @click="setPage(false)">{{ 'Clear the selection'|trans }}</button>
+            </template>
             {% if not feed.draft %}
                 <button type="button" class="qc-btn qc-btn-sm qc-btn-outline" @click="run('send')" :disabled="busy">{{ 'Send again'|trans }}</button>
             {% endif %}
             <button type="button" class="qc-btn qc-btn-sm qc-btn-outline" @click="run('exclude')" :disabled="busy">{{ 'Exclude from feed'|trans }}</button>
-            <button type="button" class="qc-btn qc-btn-sm qc-btn-text" @click="selected={}">{{ 'Cancel'|trans }}</button>
+            <button type="button" class="qc-btn qc-btn-sm qc-btn-text" @click="setPage(false)">{{ 'Cancel'|trans }}</button>
         </div>
         <div class="qc-grid-head" style="{{ qiCols }};padding:10px 18px">
-            <div></div><div>{{ 'ID'|trans }}</div><div>{{ 'Product'|trans }}</div><div>{{ 'SKU'|trans }}</div><div>{{ feed.draft ? 'Check'|trans : 'Google status'|trans }}</div><div>{{ 'Issue'|trans }}</div><div></div>
+            <div>{% if rows %}<input type="checkbox" class="qc-checkbox" aria-label="{{ 'Select all products on this page'|trans }}"
+                       :checked="pageAll()" @change="setPage($event.target.checked)">{% endif %}</div><div>{{ 'ID'|trans }}</div><div>{{ 'Product'|trans }}</div><div>{{ 'SKU'|trans }}</div><div>{{ feed.draft ? 'Check'|trans : 'Google status'|trans }}</div><div>{{ 'Issue'|trans }}</div><div></div>
         </div>
         {% for p in rows %}
         <div>
             <div class="qc-grid-row qi-row" style="{{ qiCols }};cursor:pointer" @click="toggle({{ p.key|json_encode }})">
-                <span @click.stop><label class="qc-toggle qc-toggle-sm"><input type="checkbox" x-model="selected[{{ p.key|json_encode }}]"><span class="qc-toggle-track"></span></label></span>
+                <span @click.stop><input type="checkbox" class="qc-checkbox" aria-label="{{ 'Select %name%'|trans({'%name%': p.name}) }}"
+                       x-model="selected[{{ p.key|json_encode }}]" @change="allMatching = false"></span>
                 <span class="qc-line">{{ p.id }}</span>
                 <div>
                     <div style="font-size:var(--text-sm);font-weight:var(--weight-semibold)">{{ p.name }}</div>

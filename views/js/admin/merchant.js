@@ -127,14 +127,38 @@ window.QIMerchant = (function () {
 
     function products(cfg) {
         return {
+            cfg: cfg,
             selected: {},
+            // Zaznaczenie rozszerzone na wszystkie strony: serwer sam liczy produkty z filtra (stan + fraza).
+            allMatching: false,
             expanded: null,
             busy: false,
 
             count: function () {
                 var self = this;
 
+                if (this.allMatching) {
+                    return cfg.total;
+                }
+
                 return Object.keys(this.selected).filter(function (k) { return self.selected[k]; }).length;
+            },
+
+            pageAll: function () {
+                var self = this;
+
+                return cfg.pageKeys.length > 0 && cfg.pageKeys.every(function (k) { return self.selected[k]; });
+            },
+
+            setPage: function (on) {
+                var next = {};
+
+                if (on) {
+                    cfg.pageKeys.forEach(function (k) { next[k] = true; });
+                }
+
+                this.selected = next;
+                this.allMatching = false;
             },
 
             toggle: function (key) {
@@ -144,17 +168,23 @@ window.QIMerchant = (function () {
             run: function (action, keys) {
                 var self = this;
                 var list = keys || Object.keys(this.selected).filter(function (k) { return self.selected[k]; });
+                // Przycisk w rozwinietym wierszu podaje wlasny klucz — wtedy nie dotyczy calego filtra.
+                var all = !keys && this.allMatching;
 
-                if (!list.length) {
+                if (!all && !list.length) {
                     return;
                 }
 
                 this.busy = true;
-                QI.post(cfg.actionUrl, { feed: cfg.feed, action: action, keys: list }).then(function (r) {
+                QI.post(cfg.actionUrl, all
+                    ? { feed: cfg.feed, action: action, all: true, status: cfg.status, q: cfg.q }
+                    : { feed: cfg.feed, action: action, keys: list }
+                ).then(function (r) {
                     self.busy = false;
 
                     if (r.ok) {
                         self.selected = {};
+                        self.allMatching = false;
                         QI.toast(r.message, 'success');
                         reload(500);
                     }
