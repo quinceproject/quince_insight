@@ -102,6 +102,11 @@ final class FrontHtml
      * Zdarzenia z kluczem `once` (begin_checkout, add_shipping_info, purchase) ida najwyzej
      * raz na karte (sessionStorage) — strona kasy i potwierdzenia bywaja odswiezane.
      *
+     * Przy wlaczonym dzienniku skrypt zglasza wpisane zdarzenia jednym `sendBeacon`
+     * (`Beacon::handle`, klucz `l`): najwyzej 10 zdarzen, kopie z pozycjami przycietymi do 20,
+     * zeby zgloszenie zmiescilo sie w `Beacon::MAX_BYTES`. Kopie, bo obiekty w dataLayer
+     * czyta jeszcze GTM.
+     *
      * @param array<int,array<string,mixed>> $events
      * @param array<string,mixed> $config
      */
@@ -117,9 +122,13 @@ final class FrontHtml
             ], static fn ($v): bool => $v !== null);
         }
 
-        return '<script data-qi="events">(function(w){var c=w.quinceInsight=' . self::json($config) . ',l=' . self::json($list) . ',d=w.dataLayer=w.dataLayer||[];'
+        return '<script data-qi="events">(function(w){var c=w.quinceInsight=' . self::json($config) . ',l=' . self::json($list) . ',d=w.dataLayer=w.dataLayer||[],s=[],g=c.log||{};'
             . 'l.forEach(function(e){if(e.o){try{var k="qi_"+e.o;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(x){}}'
-            . 'if(e.e)d.push({ecommerce:null});d.push(e.d)});})(window);</script>';
+            . 'if(e.e)d.push({ecommerce:null});d.push(e.d);if(e.d.event)s.push(e.d)});'
+            . 'if(s.length&&g.on&&g.url&&w.navigator&&w.navigator.sendBeacon){try{'
+            . 's=s.slice(0,10).map(function(e){e=JSON.parse(JSON.stringify(e));if(e.ecommerce&&e.ecommerce.items)e.ecommerce.items=e.ecommerce.items.slice(0,20);return e});'
+            . 'w.navigator.sendBeacon(g.url,new Blob([JSON.stringify({t:g.token,p:w.location.pathname+w.location.search,l:s})],{type:"text/plain"}))}catch(x){}}'
+            . '})(window);</script>';
     }
 
     /**

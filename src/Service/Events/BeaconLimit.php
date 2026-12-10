@@ -27,14 +27,21 @@ final class BeaconLimit
 {
     public const WINDOW = 60;
     public const PER_IP = 60;
-    // 10 zgloszen na sekunde na sklep: zdarzenia koszyka i kasy, nie odslony, wiec zapas jest duzy.
+    // 10 zgloszen na sekunde na sklep: jedno na odslone (zdarzenia strony) plus zdarzenia
+    // koszyka i kasy. Ponad limit ginie tylko wpis w dzienniku, dataLayer dziala dalej.
     public const PER_SHOP = 600;
 
     /** Najwiekszy zapis zdarzenia z przegladarki w dzienniku (bajty JSON). */
     public const MAX_PAYLOAD = 2000;
 
     /** Pola `ecommerce`, ktore wysyla skrypt frontu (`views/js/front/events.js`). */
-    private const ECOMMERCE_FIELDS = ['currency', 'value', 'shipping_tier', 'payment_type', 'item_list_id', 'item_list_name'];
+    private const ECOMMERCE_FIELDS = [
+        'currency', 'value', 'shipping_tier', 'payment_type', 'item_list_id', 'item_list_name',
+        'transaction_id', 'tax', 'shipping', 'coupon',
+    ];
+
+    /** Pola poza `ecommerce` w zdarzeniach strony (`Storefront::build`). */
+    private const EVENT_FIELDS = ['pageCategory', 'method', 'search_term'];
 
     /** Pola pozycji: szablony z PHP (`Ecommerce`) i pozycje z odpowiedzi koszyka. */
     private const ITEM_FIELDS = [
@@ -85,9 +92,9 @@ final class BeaconLimit
      * Tresc zgloszenia do dziennika: tylko znane pola ecommerce, krotkie napisy, najwyzej
      * `MAX_PAYLOAD` bajtow. Adres jest publiczny, wiec reszta tresci od klienta odpada.
      *
-     * @param array<mixed> $data pole `d` zgloszenia: {event, ecommerce}
+     * @param array<mixed> $data pole `d` zgloszenia ({event, ecommerce}) albo zdarzenie strony z pola `l`
      *
-     * @return array{event:string, ecommerce:array<string,mixed>}
+     * @return array<string,mixed> {event, pola z EVENT_FIELDS, ecommerce?, user_data?}
      */
     public static function cleanPayload(string $event, array $data): array
     {
@@ -105,7 +112,16 @@ final class BeaconLimit
             $ecommerce['items'] = $items;
         }
 
-        $out = ['event' => $event, 'ecommerce' => $ecommerce];
+        $out = ['event' => $event] + self::pick($data, self::EVENT_FIELDS);
+
+        if ($ecommerce !== [] || is_array($data['ecommerce'] ?? null)) {
+            $out['ecommerce'] = $ecommerce;
+        }
+
+        // Hasze danych klienta nie trafiaja do bazy, zostaje tylko slad, ze byly (jak EventLog::strip).
+        if (array_key_exists('user_data', $data)) {
+            $out['user_data'] = '(hashed customer data)';
+        }
 
         // Za duzo pozycji: odcinamy od konca, zeby zapis zostal czytelnym JSON-em.
         while (strlen((string) json_encode($out)) > self::MAX_PAYLOAD && !empty($out['ecommerce']['items'])) {

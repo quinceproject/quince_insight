@@ -79,6 +79,25 @@ final class Beacon
             return 204;
         }
 
+        // Zdarzenia strony (FrontHtml::events): jedno zgloszenie na odslone, wszystkie wpisane
+        // do dataLayer. Nieznane albo wylaczone zdarzenia odpadaja po cichu.
+        if (array_key_exists('l', $data)) {
+            $logged = [];
+            $eventsShop = $this->gtm->eventsShop($idShop);
+
+            foreach (array_slice(is_array($data['l']) ? array_values($data['l']) : [], 0, 10) as $item) {
+                $name = is_array($item) ? (string) ($item['event'] ?? '') : '';
+
+                if (in_array($name, EventsSettings::allEvents(), true) && $this->settings->eventOn($eventsShop, $name)) {
+                    $logged[] = ['event' => $name, 'payload' => BeaconLimit::cleanPayload($name, $item)];
+                }
+            }
+
+            $this->log->write($idShop, 'browser', (string) ($data['p'] ?? ''), $logged);
+
+            return $logged === [] ? 400 : 204;
+        }
+
         $event = (string) ($data['e'] ?? '');
 
         if (!in_array($event, EventsSettings::JS_EVENTS, true) || !$this->settings->eventOn($this->gtm->eventsShop($idShop), $event)) {

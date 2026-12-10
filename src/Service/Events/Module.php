@@ -187,22 +187,10 @@ final class Module implements ServiceModule
                     'token' => Beacon::token($idShop),
                 ],
             ];
+            // Do dziennika zdarzenia strony zglasza skrypt po wpisaniu ich do dataLayer
+            // (FrontHtml::events), nie serwer przy renderowaniu: wejscia robotow bez JS
+            // nie zapisuja sie i dziennik pokazuje to, co naprawde doszlo do dataLayer.
             $html .= FrontHtml::events($built['events'], $config);
-
-            $logged = [];
-            $idOrder = null;
-
-            foreach ($built['events'] as $event) {
-                $name = (string) ($event['data']['event'] ?? '');
-
-                if ($name !== '') {
-                    $logged[] = ['event' => $name, 'payload' => $event['data']];
-                    $idOrder = $event['id_order'] ?? $idOrder;
-                }
-            }
-
-            $uri = (string) ($_SERVER['REQUEST_URI'] ?? '');
-            Container::get(EventLog::class)->write($idShop, 'browser', $uri, $logged, $idOrder);
         }
 
         $order = $storefront->confirmation();

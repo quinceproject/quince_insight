@@ -4,6 +4,20 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.16] - 2026-12-10
+
+### Changed
+
+- **Event log**: page events (page view, product list, product view, cart, checkout,
+  purchase) are logged by the storefront script after it pushes them to the dataLayer,
+  in one request per page. Before, the server logged them while rendering the page, so
+  every visit by a bot without JavaScript added rows. On a shop with heavily crawled filter
+  pages the log table grew to hundreds of megabytes in a week. The log now shows only
+  events that really reached the dataLayer, and the "Events reach the dataLayer" check
+  reads exactly that.
+- **Event log**: page events are stored like the cart events: known fields only, up to
+  about 2 kB per event. Customer data hashes are not stored.
+
 ## [0.1.15] - 2026-12-08
 
 ### Changed
