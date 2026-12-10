@@ -501,7 +501,7 @@
       </trans-unit>
       <trans-unit id="748549c3c3b6db432877b6fc16a5945b">
         <source>%count% addresses</source>
-        <target>Adresy: %count%</target>
+        <target>Adresy (%count%)</target>
         <note>views/templates/admin/gsc/tabs/sitemap.html.twig</note>
       </trans-unit>
       <trans-unit id="ee5a53c146a2340374d7d94acb009b87">
@@ -526,17 +526,17 @@
       </trans-unit>
       <trans-unit id="67993680253ff76919438217a0eeb49d">
         <source>%count% attributes</source>
-        <target>Atrybuty: %count%</target>
+        <target>Atrybuty (%count%)</target>
         <note>views/templates/admin/merchant/overview.html.twig</note>
       </trans-unit>
       <trans-unit id="e8168b3afeccc7ba46cd2f5723530cf3">
         <source>%count% crons · last run %date%</source>
-        <target>Crony: %count% · ostatnie uruchomienie %date%</target>
+        <target>Crony (%count%) · ostatnie uruchomienie %date%</target>
         <note>views/templates/admin/overview/index.html.twig</note>
       </trans-unit>
       <trans-unit id="15f68c7a9f0d253fb17d40e4a002c4b8">
         <source>%count% crons · not run yet</source>
-        <target>Crony: %count% · jeszcze nie uruchomiono</target>
+        <target>Crony (%count%) · jeszcze nie uruchomiono</target>
         <note>views/templates/admin/overview/index.html.twig</note>
       </trans-unit>
       <trans-unit id="69977c69234eb045d11551ad82c39740">
@@ -646,7 +646,7 @@
       </trans-unit>
       <trans-unit id="78de86a20eb025cb0250bb9ae048678b">
         <source>%count% products</source>
-        <target>Produkty: %count%</target>
+        <target>Produkty (%count%)</target>
         <note>views/templates/admin/merchant/overview.html.twig</note>
       </trans-unit>
       <trans-unit id="5f5e1c9c59bf5761411cd8d3680b7968">
@@ -696,7 +696,7 @@
       </trans-unit>
       <trans-unit id="065535bdda4573cb22e480b016a4a25b">
         <source>%count% selected</source>
-        <target>Zaznaczone: %count%</target>
+        <target>Zaznaczone (%count%)</target>
         <note>views/templates/admin/merchant/products.html.twig</note>
       </trans-unit>
       <trans-unit id="17a7aef22d72b016091ab86cfc704f95">
@@ -706,7 +706,7 @@
       </trans-unit>
       <trans-unit id="3388b685611a1180a4d4e7460f84fd30">
         <source>%count% sessions</source>
-        <target>Sesje: %count%</target>
+        <target>Sesje (%count%)</target>
         <note>views/templates/admin/analytics/tabs/overview.html.twig</note>
       </trans-unit>
       <trans-unit id="3e9695e4e21a5dfd399c48d549d45ccb">

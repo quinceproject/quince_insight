@@ -4,6 +4,19 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.17] - 2026-12-10
+
+### Added
+
+- **Translations in nine languages**: French, Spanish, Italian, German, Czech, Portuguese
+  (Portugal), Ukrainian, Lithuanian and Slovak, in `translations/<locale>/`.
+
+### Fixed
+
+- **Counters in the panel show their label again in Polish.** A translation that began
+  with a single word and a colon ("Produkty: 7") was cut down to the number by the
+  translator; these now read "Produkty (7)".
+
 ## [0.1.16] - 2026-12-10
 
 ### Changed
