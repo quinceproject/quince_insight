@@ -9939,6 +9939,41 @@
         <target>A preparar o espaço de trabalho “%workspace%”: cerca de %from%–%to% minutos, o Tag Manager limita o ritmo</target>
         <note>src/Service/TagManager/ApplyJob.php</note>
       </trans-unit>
+      <!-- Search Console i raporty Merchant: nagłówek kolumny współczynnika klikalności. -->
+      <trans-unit id="ff2a7a5418a49af64a57ef3cf31d7721">
+        <source>CTR</source>
+        <target>CTR</target>
+        <note>views/templates/admin/gsc/tabs/overview.html.twig</note>
+      </trans-unit>
+      <!-- Merchant: podpowiedź pod polem szablonu tytułu w nowym feedzie i w wysłanych. -->
+      <trans-unit id="cb67ffb12f5fefac2485a50b2edb18e0">
+        <source>Variables: {name}, {brand}, {category}, {reference}</source>
+        <target>Variáveis: {name}, {brand}, {category}, {reference}</target>
+        <note>views/templates/admin/merchant/new_feed.html.twig</note>
+      </trans-unit>
+      <!-- Merchant: nagłówki kolumn listy produktów feedu. -->
+      <trans-unit id="b718adec73e04ce3ec720dd11a06a308">
+        <source>ID</source>
+        <target>ID</target>
+        <note>views/templates/admin/merchant/products.html.twig</note>
+      </trans-unit>
+      <trans-unit id="6665e3761028c84e1d228de3432229ed">
+        <source>SKU</source>
+        <target>SKU</target>
+        <note>views/templates/admin/merchant/products.html.twig</note>
+      </trans-unit>
+      <!-- Dane strukturalne: druga połowa ostrzeżenia „Motyw już generuje …”. -->
+      <trans-unit id="76a56e1c87e25c4e2f1cb1f8efdcc37a">
+        <source>. Turn it off in the theme first, or Google will see the data twice.</source>
+        <target>. Desative-o primeiro no tema; caso contrário, a Google verá os dados duas vezes.</target>
+        <note>views/templates/admin/schema/index.html.twig</note>
+      </trans-unit>
+      <!-- Kreator: krok łączenia konta Google, pod listą uprawnień. -->
+      <trans-unit id="442cd7c146b18d89e80af0659042ca10">
+        <source>You can untick any of them in the Google window. The matching step will then ask again.</source>
+        <target>Pode desmarcar qualquer uma delas na janela da Google. O passo correspondente voltará então a pedi-la.</target>
+        <note>views/templates/admin/wizard/_steps/connect.html.twig</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -128,7 +128,7 @@ class Quince_Insight extends Module
     {
         $this->name = 'quince_insight';
         $this->tab = 'analytics_stats';
-        $this->version = '0.1.17';
+        $this->version = '0.1.18';
         $this->author = 'Quince Project';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = ['min' => '9.0.2', 'max' => '9.99.99'];
@@ -485,6 +485,10 @@ class Quince_Insight extends Module
             $tab->class_name = $opis['class_name'];
             $tab->module = $this->name;
             $tab->id_parent = $idRodzica;
+            // Zrodlo tlumaczenia przy zakladce: z niego rdzen tlumaczy nazwe, gdy
+            // sklep doinstaluje kolejny jezyk (TabTranslator).
+            $tab->wording = $opis['name'];
+            $tab->wording_domain = 'Modules.Quinceinsight.Admin';
 
             // Nazwa w jezyku panelu: z niej PrestaShop sklada okruszki nad
             // tytulem ekranu („Quince Insight › Konfiguracja”).
@@ -524,8 +528,11 @@ class Quince_Insight extends Module
             $kontener->icon = 'insights';
         }
 
+        $kontener->wording = 'Quince Insight';
+        $kontener->wording_domain = 'Modules.Quinceinsight.Admin';
+
         foreach (Language::getLanguages(false) as $jezyk) {
-            $kontener->name[(int) $jezyk['id_lang']] = 'Quince Insight';
+            $kontener->name[(int) $jezyk['id_lang']] = self::nazwaZakladki('Quince Insight', (string) ($jezyk['locale'] ?? ''));
         }
 
         return $kontener->add() ? (int) $kontener->id : 0;

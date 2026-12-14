@@ -69,7 +69,7 @@ final class DevController extends PanelController
 
         $idShop = $this->idShop();
         $tabs = $this->tabs->resolve($request, self::TABS);
-        $data = ['tabs' => $tabs, 'tab' => $tabs['current'], 'layoutTitle' => 'Developer tools'];
+        $data = ['tabs' => $tabs, 'tab' => $tabs['current'], 'layoutTitle' => $this->t('Developer tools')];
 
         if ($tabs['current'] === 'components') {
             // Lista przykladowa: 137 pozycji liczonych w locie, zeby pokazac stopke i `?page=`.

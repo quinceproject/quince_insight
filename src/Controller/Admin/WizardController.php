@@ -91,7 +91,7 @@ final class WizardController extends PanelController
         $step = $w['current'];
 
         $data = [
-            'layoutTitle' => 'Setup',
+            'layoutTitle' => $this->t('Setup'),
             'wizard' => $this->shell($w),
             'stepKey' => $step,
             'formShop' => $w['formShop'],
