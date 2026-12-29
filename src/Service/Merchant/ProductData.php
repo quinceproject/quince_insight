@@ -30,6 +30,7 @@ if (!defined('_PS_VERSION_')) {
  *   description, imageLink                                              string
  *   additionalImageLinks                                                string[]
  *   availability    in_stock | out_of_stock | backorder | preorder | limited_availability
+ *   availabilityDate  string RFC 3339 w UTC ("2027-01-11T23:00:00Z"); tylko przy backorder
  *   condition       new | used | refurbished
  *   price, salePrice  ['value' => '12.30', 'currency' => 'PLN'] (waluta feedu, juz przeliczona,
  *                     z podatkiem kraju feedu albo bez — wg ustawienia feedu)

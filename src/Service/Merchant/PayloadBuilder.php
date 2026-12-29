@@ -26,8 +26,11 @@ if (!defined('_PS_VERSION_')) {
  */
 final class PayloadBuilder
 {
-    /** Pola, ktore wolno zmieniac przez `productInputs.patch` (research/04 §9). */
-    public const PATCH_FIELDS = ['price', 'salePrice', 'availability'];
+    /**
+     * Pola, ktore wolno zmieniac przez `productInputs.patch` (research/04 §9). Data dostepnosci
+     * idzie z dostepnoscia: po powrocie na stan jest w masce bez tresci, wiec Google ja usuwa.
+     */
+    public const PATCH_FIELDS = ['price', 'salePrice', 'availability', 'availabilityDate'];
 
     /**
      * @param array<string,mixed> $fields
@@ -65,6 +68,10 @@ final class PayloadBuilder
 
         if (isset($data['availability'])) {
             $attrs['availability'] = self::availability((string) $data['availability']);
+        }
+
+        if (isset($data['availabilityDate']) && (string) $data['availabilityDate'] !== '') {
+            $attrs['availabilityDate'] = (string) $data['availabilityDate'];
         }
 
         if (isset($data['condition'])) {

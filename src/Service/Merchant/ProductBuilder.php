@@ -89,6 +89,7 @@ final class ProductBuilder
         $offerId = OfferId::build($feed->offerPrefix, $feed->idSource, $idProduct, $idProductAttribute, $reference, $ean);
         $images = $this->images($feed, $idProduct, $idProductAttribute, (string) $product['link_rewrite']);
         $price = $this->offerPrice->prices($feed, $idProduct, $idProductAttribute);
+        $availability = $this->availability($feed->idShop, $idProduct, $quantity);
 
         $fields = [
             'offerId' => $offerId,
@@ -105,7 +106,7 @@ final class ProductBuilder
             'link' => $this->link($feed, $idProduct, $idProductAttribute),
             'imageLink' => $images[0] ?? '',
             'additionalImageLinks' => array_slice($images, 1, 10),
-            'availability' => $this->availability($feed->idShop, $idProduct, $quantity),
+            'availability' => $availability,
             // Stany 9.2 wg mapowania z Mapping (decyzja #12); "Do not send" wyklucza juz filtr feedu.
             'condition' => ConditionMap::google((string) $product['condition'], $this->conditions->forShop($feed->idShop)) ?? 'used',
             'price' => ['value' => self::money($price['regular']), 'currency' => $currency],
@@ -118,6 +119,21 @@ final class ProductBuilder
 
         if (OfferPrice::hasSale($price)) {
             $fields['salePrice'] = ['value' => self::money($price['final']), 'currency' => $currency];
+        }
+
+        // Google odrzuca `backorder` bez daty dostepnosci. Data z pola "Data dostepnosci":
+        // kombinacji, a gdy pusta, produktu. Data, ktora minela, nie idzie wcale.
+        if ($availability === 'backorder') {
+            $date = self::availabilityDate(
+                (string) ($combination['available_date'] ?? ''),
+                (string) ($product['available_date'] ?? ''),
+                $this->timeZone($feed->idShop),
+                new \DateTimeImmutable('now')
+            );
+
+            if ($date !== null) {
+                $fields['availabilityDate'] = $date;
+            }
         }
 
         if ($idProductAttribute > 0) {
@@ -213,7 +229,7 @@ final class ProductBuilder
         $px = _DB_PREFIX_;
         $row = Db::getInstance()->getRow('SELECT p.`id_product`, p.`reference`, p.`ean13`, p.`upc`, p.`isbn`, p.`mpn`, p.`supplier_reference`,
                 p.`weight`, p.`id_manufacturer`, p.`id_supplier`, ps.`id_category_default`, ps.`price`, ps.`condition`, ps.`visibility`,
-                pl.`name`, pl.`description`, pl.`description_short`, pl.`link_rewrite`, m.`name` AS manufacturer_name
+                ps.`available_date`, pl.`name`, pl.`description`, pl.`description_short`, pl.`link_rewrite`, m.`name` AS manufacturer_name
             FROM `' . $px . 'product` p
             INNER JOIN `' . $px . 'product_shop` ps ON ps.`id_product` = p.`id_product` AND ps.`id_shop` = ' . $feed->idShop . '
             INNER JOIN `' . $px . 'product_lang` pl ON pl.`id_product` = p.`id_product` AND pl.`id_lang` = ' . $feed->idLang . ' AND pl.`id_shop` = ' . $feed->idShop . '
@@ -228,7 +244,7 @@ final class ProductBuilder
     {
         $px = _DB_PREFIX_;
         $row = Db::getInstance()->getRow('SELECT pa.`id_product_attribute`, pa.`reference`, pa.`ean13`, pa.`upc`, pa.`isbn`, pa.`mpn`,
-                pa.`supplier_reference`, pas.`weight`, pas.`price`
+                pa.`supplier_reference`, pas.`weight`, pas.`price`, pas.`available_date`
             FROM `' . $px . 'product_attribute` pa
             INNER JOIN `' . $px . 'product_attribute_shop` pas ON pas.`id_product_attribute` = pa.`id_product_attribute` AND pas.`id_shop` = ' . $feed->idShop . '
             WHERE pa.`id_product_attribute` = ' . $idProductAttribute . ' AND pa.`id_product` = ' . $idProduct);
@@ -344,6 +360,53 @@ final class ProductBuilder
             || ($outOfStock === 2 && (bool) \Configuration::get('PS_ORDER_OUT_OF_STOCK', null, null, $idShop));
 
         return $allowed ? 'backorder' : 'out_of_stock';
+    }
+
+    /**
+     * `availabilityDate` dla Google: poczatek dnia z pola "Data dostepnosci" w strefie sklepu,
+     * jako znacznik czasu RFC 3339 w UTC. Pierwszenstwo ma data kombinacji; pusta (NULL albo
+     * 0000-00-00) = data produktu. null = brak daty albo data sprzed dzisiaj.
+     */
+    public static function availabilityDate(string $combinationDate, string $productDate, \DateTimeZone $zone, \DateTimeImmutable $now): ?string
+    {
+        $date = self::validDate($combinationDate) ?? self::validDate($productDate);
+
+        if ($date === null) {
+            return null;
+        }
+
+        $day = \DateTimeImmutable::createFromFormat('!Y-m-d', $date, $zone);
+
+        if ($day === false || $day < $now->setTimezone($zone)->setTime(0, 0)) {
+            return null;
+        }
+
+        return $day->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z');
+    }
+
+    /** Data z kolumny DATE PrestaShopa albo null (puste, 0000-00-00, nieistniejacy dzien). */
+    private static function validDate(string $value): ?string
+    {
+        $value = trim($value);
+
+        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m) !== 1 || !checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+            return null;
+        }
+
+        return $value;
+    }
+
+    /** Strefa czasowa sklepu (PS_TIMEZONE); nieznana = UTC. */
+    private function timeZone(int $idShop): \DateTimeZone
+    {
+        $key = 'timeZone' . $idShop;
+
+        if (!isset($this->cache[$key])) {
+            $tz = (string) \Configuration::get('PS_TIMEZONE', null, null, $idShop);
+            $this->cache[$key] = new \DateTimeZone(in_array($tz, \DateTimeZone::listIdentifiers(), true) ? $tz : 'UTC');
+        }
+
+        return $this->cache[$key];
     }
 
     /** @return int[] */

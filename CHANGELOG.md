@@ -4,6 +4,18 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versioning follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.19] - 2026-12-29
+
+### Fixed
+
+- **Products on backorder are sent with their availability date.** Google rejects a
+  backorder offer without `availability_date`, and the module never sent one. The date
+  comes from the "Availability date" field: a combination's own date first, the product's
+  date when the combination has none. A date that has passed is not sent. The date goes
+  with price and availability in the quick update, so Google drops it once the product is
+  back in stock. Offers already in Merchant Center get the date with the next full sync
+  ("Sync now").
+
 ## [0.1.18] - 2026-12-14
 
 ### Added
